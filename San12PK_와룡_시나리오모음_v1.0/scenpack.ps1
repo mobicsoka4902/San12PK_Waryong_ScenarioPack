@@ -18,6 +18,19 @@ $RESERVED = @(0..25) + @(90, 91, 92)
 function ShaF([string]$p) { return (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToUpper() }
 function IsGame([string]$d) { if (-not $d) { return $false }; try { return ((Test-Path -LiteralPath ([IO.Path]::Combine($d, 'PK', 'Scenario'))) -and (Test-Path -LiteralPath ([IO.Path]::Combine($d, 'resfiles_01.bin')))) } catch { return $false } }
 
+# 그 밖의 필요한 것(needs.csv): Name, Label(화면에 보일 이름), File(게임 폴더 기준 경로), SHA256(받아들이는 해시들, ; 로 구분), Hint(없을 때 안내)
+# 그 파일이 게임에 있고 해시가 그중 하나면 들어 있는 것으로 본다. needs.csv 가 없으면 mujang, battlefield 만 쓴다.
+$EXTRA = @{}
+$ncsv = Join-Path $here 'needs.csv'
+if (Test-Path -LiteralPath $ncsv) {
+  foreach ($r in @(Import-Csv -LiteralPath $ncsv -Encoding UTF8)) {
+    if (-not $r.Name -or -not $r.File -or -not $r.SHA256) { throw 'needs.csv 에 Name, File, SHA256 이 빈 줄이 있습니다.' }
+    if (@('mujang', 'battlefield') -contains $r.Name -or $EXTRA.ContainsKey($r.Name)) { throw "needs.csv 의 이름이 겹칩니다: $($r.Name)" }
+    if ($r.File -match '\.\.' -or [IO.Path]::IsPathRooted($r.File)) { throw "needs.csv 의 File 은 게임 폴더 안의 경로여야 합니다: $($r.File)" }
+    $EXTRA[$r.Name] = $r
+  }
+}
+
 # ---- 시나리오 목록 ----
 $csv = Join-Path $here 'scenarios.csv'
 if (-not (Test-Path -LiteralPath $csv)) { throw "scenarios.csv 가 없습니다. 압축을 다시 풀어 주세요." }
@@ -30,7 +43,7 @@ foreach ($s in $list) {
   if ($RESERVED -contains $n) { throw "시나리오 번호 $n 은 게임이나 다른 묶음이 쓰는 번호입니다." }
   if ($seen.ContainsKey($n)) { throw "scenarios.csv 에 번호 $n 이 두 번 있습니다." }
   $seen[$n] = $true
-  foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if (@('mujang', 'battlefield') -notcontains $nd) { throw "scenarios.csv 에 모르는 패치 이름이 있습니다: $nd" } }
+  foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ((@('mujang', 'battlefield') -notcontains $nd) -and -not $EXTRA.ContainsKey($nd)) { throw "scenarios.csv 에 모르는 패치 이름이 있습니다: $nd" } }
 }
 
 # ---- 게임 폴더 ----
@@ -73,7 +86,13 @@ function HasMujang {
   return $false
 }
 function HasBattlefield { return (Test-Path -LiteralPath ([IO.Path]::Combine($gdir, $NEWMAP))) }
-function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } else { $t += '전장패치 v0.1.4' } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
+function HasExtra([string]$nd) {
+  $r = $EXTRA[$nd]; $f = [IO.Path]::Combine($gdir, $r.File)
+  if (-not (Test-Path -LiteralPath $f)) { return $false }
+  return (@($r.SHA256.ToUpper() -split ';' | Where-Object { $_ }) -contains (ShaF $f))
+}
+function ExtraLabel([string]$nd) { $r = $EXTRA[$nd]; if ($r.Label) { return $r.Label }; return $nd }
+function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } elseif ($nd -eq 'battlefield') { $t += '전장패치 v0.1.4' } else { $t += (ExtraLabel $nd) } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
 function CheckGameOff { if (Get-Process | Where-Object { $_.ProcessName -like 'San12*' }) { throw '게임이 켜져 있습니다. 게임을 끈 뒤 다시 실행해 주세요.' } }
 
 function TurnOn($s) {
@@ -86,6 +105,9 @@ function TurnOn($s) {
   $needs = @($s.Needs -split ';' | Where-Object { $_ })
   if (($needs -contains 'mujang') -and -not (HasMujang)) { throw "$name 은 무장패치(추가 무장 413명)가 필요한데, 들어 있지 않거나 꺼져 있습니다. 무장패치의 MujangPatch_On.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
   if (($needs -contains 'battlefield') -and -not (HasBattlefield)) { throw "$name 은 전장패치 v0.1.4 가 필요한데, 들어 있지 않습니다(게임 폴더에 resfiles_newmap.bin 이 없음). 전장패치의 적용.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
+  foreach ($nd in $needs) {
+    if ($EXTRA.ContainsKey($nd) -and -not (HasExtra $nd)) { throw "$name 은 $(ExtraLabel $nd) 이(가) 필요한데, 들어 있지 않거나 다른 판입니다. $($EXTRA[$nd].Hint) 넣지 않았습니다." }
+  }
   CheckGameOff
   if (($st -eq 'old') -and (Get-Item -LiteralPath $dst).IsReadOnly) { throw "읽기 전용 파일이라 바꿀 수 없습니다: $dst" }
   $tmp = $dst + '.tmp'
