@@ -37,7 +37,7 @@ Check '03 두 번 넣기' (Run @('-Mode','on','-Id','26')) 0 '이미 들어 있�
 Check '04 목록(들어 있음)' (Run @('-Mode','list')) 0 '들어 있음' 'ours'
 Check '05 빼기' (Run @('-Mode','off','-Id','26')) 0 '뺐습니다' 'none'
 Check '06 두 번 빼기' (Run @('-Mode','off','-Id','26')) 0 '이미 빠져 있습니다' 'none'
-Check '07 없는 번호' (Run @('-Mode','on','-Id','27')) 1 '시나리오가 없습니다' 'none'
+Check '07 없는 번호' (Run @('-Mode','on','-Id','28')) 1 '시나리오가 없습니다' 'none'
 NewGame $false $true
 Check '08 무장패치 없음' (Run @('-Mode','on','-Id','26')) 1 '무장패치' 'none'
 Copy-Item -LiteralPath (Join-Path $Real 'PK\Scenario\Scenario1.dat') -Destination (Join-Path $g 'PK\Scenario\Scenario1.dat')
@@ -73,6 +73,45 @@ Check '20 게임 폴더 자동 찾기' @{ code = $LASTEXITCODE; text = $o } 0 ('
 # bat 으로 실행(고르는 화면에 바로 Enter)
 $o = "`n" | & cmd /c ('"' + (Join-Path $k2 'ScenarioPack.bat') + '"') 2>&1 | Out-String
 if ($o -like '*황건초창기*') { Say 'PASS  21 ScenarioPack.bat 실행(목록 표시)' } else { $fail++; Say ('FAIL  21 bat: ' + $o.Trim()) }
+# ---- 27번 동오멸망전: 무장패치 + 이벤트 패치(needs.csv 의 event)가 있어야 넣는다 ----
+# 이벤트 패치가 만든 PK\Event\ECF00000.SEH 는 이 폴더의 event_seh\ECF00000.SEH, 예전 판(합본 3판)은 Scenario27_old.dat 를 쓴다.
+$OURS27 = 'AF849351EDB28E0DCC4175900F42BC9BF1EA09C11D8FF885B82692011E4675A2'
+$seh = Join-Path $here 'event_seh\ECF00000.SEH'; $old27 = Join-Path $here 'Scenario27_old.dat'
+function PutSeh([string]$src) { New-Item -ItemType Directory -Force -Path (Join-Path $g 'PK\Event') | Out-Null; if ($src) { Copy-Item -LiteralPath $src -Destination (Join-Path $g 'PK\Event\ECF00000.SEH') -Force } else { Set-Content -LiteralPath (Join-Path $g 'PK\Event\ECF00000.SEH') -Value 'other' } }
+function Check27([string]$name, $r, [int]$code, [string]$want, [string]$state) {
+  $d = Join-Path $g 'PK\Scenario\Scenario27.dat'
+  $st = 'none'; if (Test-Path -LiteralPath $d) { $h = Sha $d; if ($h -eq $OURS27) { $st = 'ours' } else { $st = 'other' } }
+  $ok = ($r.code -eq $code) -and ($r.text -like "*$want*") -and ($st -eq $state)
+  if (-not $ok) { $script:fail++ }
+  Say ("{0}  {1}  (exit {2}, file {3})" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $name, $r.code, $st)
+  if (-not $ok) { Say ('      output: ' + $r.text.Trim()) }
+}
+Say ("kit Scenario27 = 최종판: " + ((Sha (Join-Path $kit 'scenarios\27_동오멸망전\Scenario27.dat')) -eq $OURS27))
+$real27 = Join-Path $Real 'PK\Scenario\Scenario27.dat'; $real27Before = ''; if (Test-Path -LiteralPath $real27) { $real27Before = Sha $real27 }
+NewKit; NewGame $false $false
+Check27 '22 27번: 무장패치 없음' (Run @('-Mode','on','-Id','27')) 1 '무장패치' 'none'
+NewGame $true $false
+Check27 '23 27번: 이벤트 패치 없음(전장패치는 없어도 됨)' (Run @('-Mode','on','-Id','27')) 1 'EventPatch_On.bat' 'none'
+PutSeh ''
+Check27 '24 27번: 이벤트 파일이 다른 판' (Run @('-Mode','on','-Id','27')) 1 'EventPatch_On.bat' 'none'
+PutSeh $seh
+Check27 '25 27번: 목록' (Run @('-Mode','list')) 0 '동오멸망전 (무장패치 + 동오멸망전 이벤트 패치)' 'none'
+Check27 '26 27번: 넣기' (Run @('-Mode','on','-Id','27')) 0 '넣었습니다' 'ours'
+Check27 '27 27번: 두 번 넣기' (Run @('-Mode','on','-Id','27')) 0 '이미 들어 있습니다' 'ours'
+Check27 '28 27번: 빼기' (Run @('-Mode','off','-Id','27')) 0 '뺐습니다' 'none'
+Copy-Item -LiteralPath $old27 -Destination (Join-Path $g 'PK\Scenario\Scenario27.dat') -Force
+Check27 '29 27번: 예전 판을 새 판으로' (Run @('-Mode','on','-Id','27')) 0 '예전 판을 새 판으로' 'ours'
+Set-Content -LiteralPath (Join-Path $g 'PK\Scenario\Scenario27.dat') -Value 'foreign'
+Check27 '30 27번: 남의 파일 넣기 거부' (Run @('-Mode','on','-Id','27')) 1 '덮어쓰지 않았습니다' 'other'
+Check27 '31 27번: 남의 파일 빼기 거부' (Run @('-Mode','off','-Id','27')) 1 '지우지 않았습니다' 'other'
+Remove-Item -LiteralPath (Join-Path $g 'PK\Scenario\Scenario27.dat') -Force
+Check '32 26번은 전장패치가 없으면 그대로 거절' (Run @('-Mode','on','-Id','26')) 1 '전장패치' 'none'
+$o = "27`n27`n`n" | & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $k 'scenpack.ps1') -Game $g 2>&1 | Out-String
+Check27 '33 27번: 고르는 화면(넣기·빼기·끝)' @{ code = $LASTEXITCODE; text = $o } 0 '뺐습니다' 'none'
+Remove-Item -LiteralPath (Join-Path $k 'needs.csv') -Force
+Check27 '34 needs.csv 가 없으면 멈춤' (Run @('-Mode','list')) 1 '모르는 패치 이름' 'none'
+$same27 = $true; if ($real27Before) { $same27 = ((Sha $real27) -eq $real27Before) }
+Say ("real game Scenario27 unchanged: $same27"); if (-not $same27) { $fail++ }
 $same = ((Sha (Join-Path $Real 'PK\Scenario\Scenario26.dat')) -eq $realBefore)
 Say ("real game Scenario26 unchanged: $same"); if (-not $same) { $fail++ }
 Say ("FAILED: $fail")
