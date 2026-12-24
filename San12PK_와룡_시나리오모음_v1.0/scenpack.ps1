@@ -11,7 +11,7 @@ trap { Write-Host ''; Write-Host ('오류: ' + $_) -ForegroundColor Red; Write-H
 # 필요한 패치가 들어 있는지 보는 기준
 $MJ_KAO = '09F44042E5A058D3F02CCE00CC0AC911F3A4C1041178648989F3424C0371C60C'   # 무장패치의 Data\KAODATA.S12
 $MJ_SC1 = @('A987CCE632EC788E74B0003F07038ADB2A513334AEFA5EAF51FD5A1806B27EF7', 'B562B04D31CCEE0C750BEB367B14284E5427CFA225CE2DDA50218A4AA1E9C1C1')   # 무장패치 v1.0.1 / v1.0.0 의 Scenario1.dat
-$NEWMAP = 'resfiles_newmap.bin'   # 전장패치 v0.1.4 가 게임 폴더에 만드는 파일
+$NEWMAP = 'resfiles_newmap.bin'   # 전장패치 v1.0.0 가 게임 폴더에 만드는 파일
 # 게임·와룡패치·다른 묶음이 쓰는 번호. 이 모음의 시나리오는 이 번호를 쓰지 않는다.
 $RESERVED = @(0..25) + @(90, 91, 92)
 
@@ -92,7 +92,7 @@ function HasExtra([string]$nd) {
   return (@($r.SHA256.ToUpper() -split ';' | Where-Object { $_ }) -contains (ShaF $f))
 }
 function ExtraLabel([string]$nd) { $r = $EXTRA[$nd]; if ($r.Label) { return $r.Label }; return $nd }
-function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } elseif ($nd -eq 'battlefield') { $t += '전장패치 v0.1.4' } else { $t += (ExtraLabel $nd) } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
+function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } elseif ($nd -eq 'battlefield') { $t += '전장패치 v1.0.0' } else { $t += (ExtraLabel $nd) } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
 function CheckGameOff { if (Get-Process | Where-Object { $_.ProcessName -like 'San12*' }) { throw '게임이 켜져 있습니다. 게임을 끈 뒤 다시 실행해 주세요.' } }
 
 function TurnOn($s) {
@@ -104,7 +104,7 @@ function TurnOn($s) {
   if ($st -eq 'foreign') { throw "게임에 이미 다른 Scenario$([int]$s.Number).dat 가 있습니다(이 모음의 파일이 아님). 덮어쓰지 않았습니다. 그 시나리오를 먼저 다른 곳으로 옮긴 뒤 다시 실행해 주세요." }
   $needs = @($s.Needs -split ';' | Where-Object { $_ })
   if (($needs -contains 'mujang') -and -not (HasMujang)) { throw "$name 은 무장패치(추가 무장 413명)가 필요한데, 들어 있지 않거나 꺼져 있습니다. 무장패치의 MujangPatch_On.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
-  if (($needs -contains 'battlefield') -and -not (HasBattlefield)) { throw "$name 은 전장패치 v0.1.4 가 필요한데, 들어 있지 않습니다(게임 폴더에 resfiles_newmap.bin 이 없음). 전장패치의 적용.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
+  if (($needs -contains 'battlefield') -and -not (HasBattlefield)) { throw "$name 은 전장패치 v1.0.0 가 필요한데, 들어 있지 않습니다(게임 폴더에 resfiles_newmap.bin 이 없음). 전장패치의 적용.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
   foreach ($nd in $needs) {
     if ($EXTRA.ContainsKey($nd) -and -not (HasExtra $nd)) { throw "$name 은 $(ExtraLabel $nd) 이(가) 필요한데, 들어 있지 않거나 다른 판입니다. $($EXTRA[$nd].Hint) 넣지 않았습니다." }
   }
