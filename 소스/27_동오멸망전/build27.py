@@ -141,7 +141,9 @@ def enc(s):
     return out
 h=struct.unpack_from('<I',H,0)[0]
 assert h&0xff==13 and (h>>12)&0x1ff==223
-h=setb(setb(setb(h,0,8,27),12,9,YEAR),22,4,MONTH-1); struct.pack_into('<I',H,0,h)
+h=setb(setb(setb(h,0,8,27),12,9,YEAR),22,4,MONTH-1)
+h|=0x100   # 비트8 = 가상 표시(비트8~11: 사실 0·4, 가상 1 영웅집결·5 전국칠웅/패왕원소). 5 = 패왕원소와 같은 값
+struct.pack_into('<I',H,0,h)
 t=enc('동오멸망전'); assert len(t)<=20; H[4:25]=t.ljust(21,b'\0')
 end=25+bytes(H[25:]).index(b'\0'); z=end
 while any(H[z:z+12]): z+=1
