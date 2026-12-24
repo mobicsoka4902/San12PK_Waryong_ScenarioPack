@@ -118,7 +118,7 @@ truce(WU,GUO,6)
 # 바탕(223년)의 위-오, 위-맹획 동맹 6개월이 진-오, 진-수윤에 그대로 남아 있었음 → 지움
 for x,y in ((JIN,WU),(WU,JIN),(JIN,GUO),(GUO,JIN)): struct.pack_into('<I',G,color[x]*800+0x1dc+4*color[y],0)
 # 황제: 무장 +0x9C 비트3~10 = 관직(0 황제, 1 왕, 2 공, 5 대장군, 69 주목·주자사 계열, 255 없음; 원본 군주들로 확인). 세력 기록 +4 낮은 바이트 = 국호 번호로 추정(223년 조비 0, 유선 2, 그 밖 0xff)
-for f,kuk in ((JIN,0),(WU,1)):
+for f,kuk in ((JIN,3),(WU,1)):   # 국호 표(Scenario0 의 4300B 구간, 100B씩): 0 위, 1 오, 2 촉, 3 진, 36 황건
     i=FAC[f][0]; wr(i,0x9c,setb(rd(i,0x9c),3,8,0))
     o=color[f]*800+4; struct.pack_into('<I',G,o,setb(struct.unpack_from('<I',G,o)[0],0,8,kuk))
 # 도시

@@ -75,7 +75,7 @@ $o = "`n" | & cmd /c ('"' + (Join-Path $k2 'ScenarioPack.bat') + '"') 2>&1 | Out
 if ($o -like '*황건초창기*') { Say 'PASS  21 ScenarioPack.bat 실행(목록 표시)' } else { $fail++; Say ('FAIL  21 bat: ' + $o.Trim()) }
 # ---- 27번 동오멸망전: 무장패치 + 이벤트 패치(needs.csv 의 event)가 있어야 넣는다 ----
 # 이벤트 패치가 만든 PK\Event\ECF00000.SEH 는 이 폴더의 event_seh\ECF00000.SEH, 예전 판(합본 3판)은 Scenario27_old.dat 를 쓴다.
-$OURS27 = 'AF849351EDB28E0DCC4175900F42BC9BF1EA09C11D8FF885B82692011E4675A2'
+$OURS27 = 'ED1EB214BD0545250ED865554F8368A5ECCDF5E32705808FBB1B315017DE0124'
 $seh = Join-Path $here 'event_seh\ECF00000.SEH'; $old27 = Join-Path $here 'Scenario27_old.dat'
 function PutSeh([string]$src) { New-Item -ItemType Directory -Force -Path (Join-Path $g 'PK\Event') | Out-Null; if ($src) { Copy-Item -LiteralPath $src -Destination (Join-Path $g 'PK\Event\ECF00000.SEH') -Force } else { Set-Content -LiteralPath (Join-Path $g 'PK\Event\ECF00000.SEH') -Value 'other' } }
 function Check27([string]$name, $r, [int]$code, [string]$want, [string]$state) {
