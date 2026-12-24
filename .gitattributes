@@ -5,3 +5,5 @@
 *.md -text
 *.dat binary
 *.pkl binary
+*.delta binary
+*.bin binary

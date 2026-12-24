@@ -9,7 +9,7 @@
 | 번호 | 이름 | 시점 | 필요한 패치 |
 |---|---|---|---|
 | 26 | 황건초창기 | 184년 2월, 황건 봉기 직후 | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.0 이상, [전장패치](https://github.com/mobicsoka4902/San12PK_Waryong_BattlefieldPatch) v0.1.4 |
-| 27 | 동오멸망전 | 279년 11월, 진이 오를 치기 직전 (가상, 난이도 높음) | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.1, 동오멸망전 이벤트 패치 v1.0 |
+| 27 | 동오멸망전 | 279년 11월, 진이 오를 치기 직전 (가상, 난이도 높음) | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.1, 동오멸망전 이벤트 패치 v1.0 (이 저장소의 `이벤트패치/`, 릴리스에서 따로 받음) |
 
 시나리오별 내용과 고증 설명은 `San12PK_와룡_시나리오모음_v1.0/scenarios/번호_이름/읽어주세요.txt` 에 있습니다.
 
