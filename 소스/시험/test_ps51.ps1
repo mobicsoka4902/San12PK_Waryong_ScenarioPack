@@ -3,7 +3,7 @@ param([string]$Real = 'D:\Program Files (x86)\Steam\steamapps\common\San12WPK')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot; $kit = Join-Path $here 'kit'; $work = Join-Path $here 'work'; $log = Join-Path $here 'result.txt'
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$OURS = '0264604750F3658AC61FB4E6C13680F13486FB123400608087C965D05417CD9A'
+$OURS = '353E5CE766E8EE4F1EDBDC6DDECF5343767A25A603941AFE135D2DDC287F0FE1'
 $out = New-Object System.Collections.Generic.List[string]; $fail = 0
 function Say($m) { $out.Add($m); Write-Host $m }
 function Sha($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToUpper() }
@@ -27,11 +27,11 @@ function Check([string]$name, $r, [int]$code, [string]$want, [string]$state) {
   if (-not $ok) { Say ('      output: ' + $r.text.Trim()) }
 }
 Say ("PowerShell " + (& $ps -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'))
-Say ("kit Scenario26 = 10판: " + ((Sha (Join-Path $kit 'scenarios\26_황건초창기\Scenario26.dat')) -eq $OURS))
-Say ("real game Scenario26 = 10판: " + ((Sha (Join-Path $Real 'PK\Scenario\Scenario26.dat')) -eq $OURS))
+Say ("kit Scenario26 = 창천이사: " + ((Sha (Join-Path $kit 'scenarios\26_창천이사\Scenario26.dat')) -eq $OURS))
+Say ("real game Scenario26 = 창천이사: " + ((Sha (Join-Path $Real 'PK\Scenario\Scenario26.dat')) -eq $OURS))
 $realBefore = Sha (Join-Path $Real 'PK\Scenario\Scenario26.dat')
 NewKit; NewGame $true $true
-Check '01 목록' (Run @('-Mode','list')) 0 '황건초창기' 'none'
+Check '01 목록' (Run @('-Mode','list')) 0 '창천이사' 'none'
 Check '02 넣기' (Run @('-Mode','on','-Id','26')) 0 '넣었습니다' 'ours'
 Check '03 두 번 넣기' (Run @('-Mode','on','-Id','26')) 0 '이미 들어 있습니다' 'ours'
 Check '04 목록(들어 있음)' (Run @('-Mode','list')) 0 '들어 있음' 'ours'
@@ -55,7 +55,7 @@ Check '14 예전 판 빼기' (Run @('-Mode','off','-Id','26')) 0 '뺐습니다' 
 Run @('-Mode','on','-Id','26') | Out-Null; Set-ItemProperty -LiteralPath (Join-Path $g 'PK\Scenario\Scenario26.dat') -Name IsReadOnly -Value $true
 Check '15 읽기 전용 파일 빼기 거부' (Run @('-Mode','off','-Id','26')) 1 '읽기 전용' 'ours'
 Set-ItemProperty -LiteralPath (Join-Path $g 'PK\Scenario\Scenario26.dat') -Name IsReadOnly -Value $false
-Set-Content -LiteralPath (Join-Path $k 'scenarios\26_황건초창기\Scenario26.dat') -Value 'bad'; NewGame $true $true
+Set-Content -LiteralPath (Join-Path $k 'scenarios\26_창천이사\Scenario26.dat') -Value 'bad'; NewGame $true $true
 Check '16 묶음 손상' (Run @('-Mode','on','-Id','26')) 1 '손상' 'none'
 NewKit; Add-Content -LiteralPath (Join-Path $k 'scenarios.csv') -Value '26,b,b,BB,,' -Encoding UTF8
 Check '17 번호 겹침' (Run @('-Mode','list')) 1 '두 번' 'none'
@@ -72,7 +72,7 @@ $o = & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $k2 'scenpack.ps1
 Check '20 게임 폴더 자동 찾기' @{ code = $LASTEXITCODE; text = $o } 0 ('게임 폴더: ' + $g) 'ours'
 # bat 으로 실행(고르는 화면에 바로 Enter)
 $o = "`n" | & cmd /c ('"' + (Join-Path $k2 'ScenarioPack.bat') + '"') 2>&1 | Out-String
-if ($o -like '*황건초창기*') { Say 'PASS  21 ScenarioPack.bat 실행(목록 표시)' } else { $fail++; Say ('FAIL  21 bat: ' + $o.Trim()) }
+if ($o -like '*창천이사*') { Say 'PASS  21 ScenarioPack.bat 실행(목록 표시)' } else { $fail++; Say ('FAIL  21 bat: ' + $o.Trim()) }
 # ---- 27번 동오멸망전: 무장패치 + 이벤트 패치(needs.csv 의 event)가 있어야 넣는다 ----
 # 이벤트 패치가 만든 PK\Event\ECF00000.SEH 는 이 폴더의 event_seh\ECF00000.SEH, 예전 판(합본 3판)은 Scenario27_old.dat 를 쓴다.
 $OURS27 = '0C0B4142832177006ADB8CE5C35A89EF091AFDF2A677FCB54F434936271B2D58'
@@ -110,6 +110,12 @@ $o = "27`n27`n`n" | & $ps -NoProfile -ExecutionPolicy Bypass -File (Join-Path $k
 Check27 '33 27번: 고르는 화면(넣기·빼기·끝)' @{ code = $LASTEXITCODE; text = $o } 0 '뺐습니다' 'none'
 Remove-Item -LiteralPath (Join-Path $k 'needs.csv') -Force
 Check27 '34 needs.csv 가 없으면 멈춤' (Run @('-Mode','list')) 1 '모르는 패치 이름' 'none'
+# ---- 덕왕패치 v1.0.0·v1.1.0 이 넣은 26번(옛 이름)은 바꾸지도 빼지도 않는다. Scenario26_deokwang.dat 를 쓴다. ----
+NewKit; NewGame $true $true; Copy-Item -LiteralPath (Join-Path $here 'Scenario26_deokwang.dat') -Destination (Join-Path $g 'PK\Scenario\Scenario26.dat')
+Check '35 덕왕패치 옛 판: 목록' (Run @('-Mode','list')) 0 '덕왕패치 옛 판' 'other'
+Check '36 덕왕패치 옛 판: 넣기 거부' (Run @('-Mode','on','-Id','26')) 1 '여기서는 바꾸지 않습니다' 'other'
+Check '37 덕왕패치 옛 판: 빼기 거부' (Run @('-Mode','off','-Id','26')) 1 '여기서는 바꾸지 않습니다' 'other'
+Check '38 상태 줄' (Run @('-Mode','status')) 0 'STATE 26 dw' 'other'
 $same27 = $true; if ($real27Before) { $same27 = ((Sha $real27) -eq $real27Before) }
 Say ("real game Scenario27 unchanged: $same27"); if (-not $same27) { $fail++ }
 $same = ((Sha (Join-Path $Real 'PK\Scenario\Scenario26.dat')) -eq $realBefore)

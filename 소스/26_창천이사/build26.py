@@ -223,7 +223,7 @@ def enc(s):
 h=struct.unpack_from('<I',H,0)[0]
 assert h&0xff==1 and (h>>12)&0x1ff==184 and (h>>22)&15==1      # 1월=0 -> 2월
 struct.pack_into('<I',H,0,(h&~0xFF)|26)
-TITLE='황건초창기'
+TITLE='창천이사'
 DESC=open(os.path.join(HERE,'desc.txt'),encoding='utf8').read().strip().replace('\n','')
 t=enc(TITLE); assert len(t)<=20
 H[4:25]=t.ljust(21,b'\0')
