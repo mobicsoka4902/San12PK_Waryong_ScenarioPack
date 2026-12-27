@@ -98,6 +98,11 @@ function DuelAt([byte[]]$b,[int]$q){
   for($i=0;$i -lt 2;$i++){ if(-not (Same $b $DH[$i].Off $w[$i])){ $on=$false }; if(-not (Same $b $DH[$i].Off $DH[$i].Old)){ $off=$false } }
   if($on){ 'on' }elseif($off){ 'off' }else{ 'other' }
 }
+# ---- 입체 지도(덕왕패치 1.2.0 의 「입체 지도와 사계절」)의 구역 .dwmap ----
+# 27.5MB 짜리 그 구역은 늘 맨 뒤에 있어야 깨끗이 빠진다. 켜져 있으면 이 패치의 구역을 넣거나 빼지 않고 먼저 빼 달라고 안내한다.
+$RMAT=0x198b377; $RM0=[byte[]](0xe8,0x54,0xfd,0xff,0xff)
+function ReliefOn([byte[]]$b,$m){ if(Same $b $RMAT $RM0){ return $false }
+  for($i=6;$i -lt $m.N;$i++){ if([Text.Encoding]::ASCII.GetString($b,$m.Tab+40*$i,8) -eq ".dwmap`0`0"){ return $true } }; return $false }
 # 구역 표의 마지막 줄과 파일 끝의 그 구역을 없앤다
 function DropLast([byte[]]$b,[int]$pe,[int]$tab){
   $n=[BitConverter]::ToUInt16($b,$pe+6); $q=$tab+40*($n-1); $raw=U32 $b ($q+20)
@@ -138,6 +143,7 @@ if($Mode -eq 'Off'){
   else{
     $Y=[IO.File]::ReadAllBytes($T[0]); $m=Look $Y
     if($null -eq $m -or $m.Sec -ne 'mine' -or $m.Meet -ne 'on' -or $m.Ask -ne 'on'){ Die 'exe 에서 이 묶음이 쓰는 자리를 다른 것이 바꿨습니다.' 3 }
+    if(-not $m.Last -and (ReliefOn $Y $m)){ Die '덕왕패치의 「입체 지도와 사계절」이 켜져 있습니다. 덕왕패치 창에서 그 항목을 먼저 빼고 이 패치를 끈 뒤 다시 넣어 주세요.' 3 }
     [Array]::Copy($MEET0,0,$Y,$MEET,5); [Array]::Copy($ASK0,0,$Y,$ASK,5); [Array]::Copy($zero,0,$Y,$CAVEAT,$zero.Length); $note='exe 는 이 묶음이 바꾼 곳만 되돌리고 다른 패치는 남겼습니다.'
     if(-not $m.Last){   # 뒤에 일기토 등용의 구역 하나만 있으면 이 패치의 구역 자리로 당긴다
       $q=$m.Row+40; $ds='other'
@@ -169,6 +175,7 @@ if($null -eq $m){ Die '지원하는 와룡패치 실행 파일이 아닙니다.'
 if($m.Meet -eq 'on'){ Die '다른 판의 이벤트 합본이 켜져 있습니다. 그 폴더의 끄기 bat(EventAll_Off.bat 이나 EventPatch_Off.bat)을 먼저 실행해 주세요.' 3 }
 if($m.Meet -ne 'off' -or $m.Ask -ne 'off' -or $m.Sec -eq 'other'){ Die 'exe 에서 이 묶음이 쓰는 자리를 다른 패치가 쓰고 있습니다.' 3 }
 if(-not (HasMujang)){ Die '무장패치(추가 무장 413명)가 필요한데, 들어 있지 않거나 꺼져 있습니다. 무장패치의 MujangPatch_On.bat 을 먼저 실행한 뒤 다시 해 주세요.' 6 }
+if($m.Sec -eq 'none' -and (ReliefOn $E $m)){ Die '덕왕패치의 「입체 지도와 사계절」이 켜져 있습니다. 덕왕패치 창에서 그 항목을 먼저 빼고 이 패치를 켠 뒤 다시 넣어 주세요. 덕왕패치 1.2.0 의 27번 「동오멸망전」에는 이 이벤트가 이미 들어 있으니, 그것을 넣으셨다면 이 패치는 필요 없습니다.' 3 }
 $Made=@()
 for($i=0;$i -lt 3;$i++){ if((State $T[$i+1]) -ne $Files[$i].Old){ Die ('와룡패치 원본과 다른 파일이 있습니다: '+$T[$i+1]+' (다른 이벤트 패치를 쓰고 있다면 먼저 꺼 주세요.)') 3 }
   $x=Build ([IO.File]::ReadAllBytes($T[$i+1])) $D[$Files[$i].Delta]; if((HashB $x) -ne $Files[$i].New){ Die ('새 파일을 만들었는데 값이 다릅니다: '+$Files[$i].Rel) 5 }; $Made+=,$x }
