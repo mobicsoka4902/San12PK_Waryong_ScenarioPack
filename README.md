@@ -2,13 +2,14 @@
 
 삼국지12 PK 와룡패치(CostModZ)에 새 시나리오를 더하는 묶음입니다. 들어 있는 시나리오 가운데 원하는 것만 골라서 넣고 뺄 수 있습니다.
 
-아직 공개 릴리스 전입니다.
-
 ## 들어 있는 시나리오
 
 | 번호 | 이름 | 시점 | 필요한 패치 |
 |---|---|---|---|
-| 26 | 황건초창기 | 184년 2월, 황건 봉기 직후 | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.0 이상, [전장패치](https://github.com/mobicsoka4902/San12PK_Waryong_BattlefieldPatch) v0.1.4 |
+| 26 | 창천이사 (옛 이름 황건초창기) | 184년 2월, 황건 봉기 직후 | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.0 이상 + [전장패치](https://github.com/mobicsoka4902/San12PK_Waryong_BattlefieldPatch) v1.0.0 이상 또는 [덕왕패치](https://github.com/mobicsoka4902/San12PK_Waryong_DeokwangPatch) v1.0.0 이상 |
+| 27 | 동오멸망전 | 279년 11월, 진이 오를 치기 시작한 때 (가상, 난이도 높음) | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.1 이상 + 동오멸망전 이벤트 패치 v1.0 (이 저장소의 `이벤트패치/`, 릴리스에서 따로 받음) |
+
+덕왕패치 v1.2.0 이상에는 두 시나리오와 이벤트가 이미 들어 있어서 이 묶음을 받지 않아도 됩니다.
 
 시나리오별 내용과 고증 설명은 `San12PK_와룡_시나리오모음_v1.0/scenarios/번호_이름/읽어주세요.txt` 에 있습니다.
 
@@ -23,9 +24,10 @@
 ## 시나리오를 더할 때 (만드는 쪽 메모)
 
 - `scenarios/번호_이름/` 폴더에 `Scenario번호.dat` 와 `읽어주세요.txt` 를 넣고, `scenarios.csv` 에 한 줄을 더합니다.
-- `scenarios.csv` 칸: `Number`(시나리오 번호), `Title`, `Folder`, `SHA256`(지금 판), `OldSHA256`(예전 판들, `;` 로 구분), `Needs`(`mujang`, `battlefield` 를 `;` 로 구분, 없으면 빈칸).
+- `scenarios.csv` 칸: `Number`(시나리오 번호), `Title`, `Folder`, `SHA256`(지금 판), `OldSHA256`(예전 판들, `;` 로 구분), `DeokwangSHA256`(덕왕패치가 넣은 옛 판. 이 모음은 바꾸지도 빼지도 않음), `Needs`(`mujang`, `battlefield` 를 `;` 로 구분, 없으면 빈칸).
+- 무장패치·전장패치(덕왕패치) 말고 다른 것이 먼저 들어 있어야 하는 시나리오는 모음 폴더에 `needs.csv` 를 두고 `Name,Label,File,SHA256,Hint` 한 줄을 적은 뒤, `Needs` 에 그 `Name` 을 씁니다. 게임 폴더의 `File` 해시가 `SHA256`(`;` 로 여러 개) 중 하나일 때만 넣습니다.
 - 번호는 26번부터 씁니다. 0~25번은 게임과 와룡패치가, 90~92번은 시험용 시나리오가 쓰므로 스크립트가 받지 않습니다. 같은 번호가 두 번 있으면 스크립트가 멈춥니다.
-- `소스/` 에는 시나리오를 만든 스크립트가 있습니다. 「황건초창기」는 무장패치를 켠 게임의 `Scenario1.dat` 를 입력으로 받아 만듭니다.
+- `소스/` 에는 시나리오를 만든 스크립트가 있습니다. 「창천이사」는 무장패치를 켠 게임의 `Scenario1.dat` 를 입력으로 받아 만듭니다.
 
 ## 출처
 
