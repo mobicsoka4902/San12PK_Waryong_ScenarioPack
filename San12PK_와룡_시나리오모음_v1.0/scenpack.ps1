@@ -94,7 +94,7 @@ function HasExtra([string]$nd) {
   return (@($r.SHA256.ToUpper() -split ';' | Where-Object { $_ }) -contains (ShaF $f))
 }
 function ExtraLabel([string]$nd) { $r = $EXTRA[$nd]; if ($r.Label) { return $r.Label }; return $nd }
-function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } elseif ($nd -eq 'battlefield') { $t += '전장패치 v1.0.0 이나 덕왕패치' } else { $t += (ExtraLabel $nd) } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
+function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } elseif ($nd -eq 'battlefield') { $t += '전장패치 v1.0.0 이상이나 덕왕패치' } else { $t += (ExtraLabel $nd) } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
 function DwText($s) { return "$([int]$s.Number)번은 덕왕패치 v1.0.0 이나 v1.1.0 이 넣은 판(옛 이름)이 들어 있습니다. 내용은 같고 이름과 설명 글만 다릅니다. 여기서는 바꾸지 않습니다. 이름을 바꾸려면 덕왕패치를 v1.2.0 이상으로 올리고, 빼려면 덕왕패치의 적용.bat 창에서 빼 주세요." }
 function CheckGameOff { if (Get-Process | Where-Object { $_.ProcessName -like 'San12*' }) { throw '게임이 켜져 있습니다. 게임을 끈 뒤 다시 실행해 주세요.' } }
 
@@ -108,7 +108,7 @@ function TurnOn($s) {
   if ($st -eq 'foreign') { throw "게임에 이미 다른 Scenario$([int]$s.Number).dat 가 있습니다(이 모음의 파일이 아님). 덮어쓰지 않았습니다. 그 시나리오를 먼저 다른 곳으로 옮긴 뒤 다시 실행해 주세요." }
   $needs = @($s.Needs -split ';' | Where-Object { $_ })
   if (($needs -contains 'mujang') -and -not (HasMujang)) { throw "$name 은 무장패치(추가 무장 413명)가 필요한데, 들어 있지 않거나 꺼져 있습니다. 무장패치의 MujangPatch_On.bat 을 실행하거나 덕왕패치 창에서 «무장 413명 추가»를 넣은 뒤 다시 해 주세요. 넣지 않았습니다." }
-  if (($needs -contains 'battlefield') -and -not (HasBattlefield)) { throw "$name 은 전장패치 v1.0.0 이나 덕왕패치 v1.0.0 이상이 필요한데, 들어 있지 않습니다(게임 폴더에 resfiles_newmap.bin 이 없음). 둘 중 하나의 적용.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
+  if (($needs -contains 'battlefield') -and -not (HasBattlefield)) { throw "$name 은 전장패치 v1.0.0 이상이나 덕왕패치 v1.0.0 이상이 필요한데, 들어 있지 않습니다(게임 폴더에 resfiles_newmap.bin 이 없음). 둘 중 하나의 적용.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
   foreach ($nd in $needs) {
     if ($EXTRA.ContainsKey($nd) -and -not (HasExtra $nd)) { throw "$name 은 $(ExtraLabel $nd) 이(가) 필요한데, 들어 있지 않거나 다른 판입니다. $($EXTRA[$nd].Hint) 넣지 않았습니다." }
   }
