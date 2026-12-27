@@ -6,7 +6,7 @@
 
 | 번호 | 이름 | 시점 | 필요한 패치 |
 |---|---|---|---|
-| 26 | 창천이사 (옛 이름 황건초창기) | 184년 2월, 황건 봉기 직후 | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.0 이상 + [전장패치](https://github.com/mobicsoka4902/San12PK_Waryong_BattlefieldPatch) v1.0.0 또는 [덕왕패치](https://github.com/mobicsoka4902/San12PK_Waryong_DeokwangPatch) v1.0.0 이상 |
+| 26 | 창천이사 (옛 이름 황건초창기) | 184년 2월, 황건 봉기 직후 | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.0 이상 + [전장패치](https://github.com/mobicsoka4902/San12PK_Waryong_BattlefieldPatch) v1.0.0 이상 또는 [덕왕패치](https://github.com/mobicsoka4902/San12PK_Waryong_DeokwangPatch) v1.0.0 이상 |
 | 27 | 동오멸망전 | 279년 11월, 진이 오를 치기 시작한 때 (가상, 난이도 높음) | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.1 이상 + 동오멸망전 이벤트 패치 v1.0 (이 저장소의 `이벤트패치/`, 릴리스에서 따로 받음) |
 
 덕왕패치 v1.2.0 이상에는 두 시나리오와 이벤트가 이미 들어 있어서 이 묶음을 받지 않아도 됩니다.
