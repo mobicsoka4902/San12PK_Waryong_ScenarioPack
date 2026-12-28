@@ -1,5 +1,5 @@
-﻿# 삼국지12 PK 와룡패치 시나리오 모음 — 시나리오를 골라서 넣기 / 빼기
-#   ScenarioPack.bat : 목록을 보여 주고 번호를 고르면 그 시나리오를 넣거나 뺍니다.
+﻿# 삼국지12 PK 와룡패치 시나리오 「창천이사」 — 넣기 / 빼기
+#   Changcheonisa.bat : 지금 상태를 보여 주고, 번호를 입력하면 시나리오를 넣거나 뺍니다.
 #   시나리오마다 게임의 PK\Scenario\Scenario번호.dat 한 파일만 새로 넣고, 뺄 때는 그 파일만 지웁니다.
 #   시나리오 목록·필요한 패치는 scenarios.csv 에 적혀 있습니다.
 #   직접 지정: scenpack.ps1 -Mode on|off -Id 시나리오번호 [-Game 게임폴더]
@@ -12,7 +12,7 @@ trap { Write-Host ''; Write-Host ('오류: ' + $_) -ForegroundColor Red; Write-H
 $MJ_KAO = '09F44042E5A058D3F02CCE00CC0AC911F3A4C1041178648989F3424C0371C60C'   # 무장패치의 Data\KAODATA.S12
 $MJ_SC1 = @('A987CCE632EC788E74B0003F07038ADB2A513334AEFA5EAF51FD5A1806B27EF7', 'B562B04D31CCEE0C750BEB367B14284E5427CFA225CE2DDA50218A4AA1E9C1C1')   # 무장패치 v1.0.1 / v1.0.0 의 Scenario1.dat
 $NEWMAP = 'resfiles_newmap.bin'   # 덕왕패치와 전장패치(맵만 넣는 판)가 게임 폴더에 만드는 파일
-# 게임·와룡패치·다른 묶음이 쓰는 번호. 이 모음의 시나리오는 이 번호를 쓰지 않는다.
+# 게임·와룡패치·다른 묶음이 쓰는 번호. 이 묶음의 시나리오는 이 번호를 쓰지 않는다.
 $RESERVED = @(0..25) + @(90, 91, 92)
 
 function ShaF([string]$p) { return (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToUpper() }
@@ -105,7 +105,7 @@ function TurnOn($s) {
   if ((ShaF $src) -ne $s.SHA256.ToUpper()) { throw "묶음의 $name 파일이 손상됐습니다. 압축을 다시 풀어 주세요." }
   if ($st -eq 'on') { Write-Host "$name 은 이미 들어 있습니다. 바꾼 것이 없습니다."; return }
   if ($st -eq 'dw') { throw (DwText $s) }
-  if ($st -eq 'foreign') { throw "게임에 이미 다른 Scenario$([int]$s.Number).dat 가 있습니다(이 모음의 파일이 아님). 덮어쓰지 않았습니다. 그 시나리오를 먼저 다른 곳으로 옮긴 뒤 다시 실행해 주세요." }
+  if ($st -eq 'foreign') { throw "게임에 이미 다른 Scenario$([int]$s.Number).dat 가 있습니다(이 묶음의 파일이 아님). 덮어쓰지 않았습니다. 그 시나리오를 먼저 다른 곳으로 옮긴 뒤 다시 실행해 주세요." }
   $needs = @($s.Needs -split ';' | Where-Object { $_ })
   if (($needs -contains 'mujang') -and -not (HasMujang)) { throw "$name 은 무장패치(추가 무장 413명)가 필요한데, 들어 있지 않거나 꺼져 있습니다. 무장패치의 MujangPatch_On.bat 을 실행하거나 덕왕패치 창에서 «무장 413명 추가»를 넣은 뒤 다시 해 주세요. 넣지 않았습니다." }
   if (($needs -contains 'battlefield') -and -not (HasBattlefield)) { throw "$name 은 전장패치 v1.0.0 이상이나 덕왕패치 v1.0.0 이상이 필요한데, 들어 있지 않습니다(게임 폴더에 resfiles_newmap.bin 이 없음). 둘 중 하나의 적용.bat 을 먼저 실행한 뒤 다시 해 주세요. 넣지 않았습니다." }
@@ -128,7 +128,7 @@ function TurnOff($s) {
   $dst = Dst $s; $st = StateOf $s
   if ($st -eq 'none') { Write-Host "$name 은 이미 빠져 있습니다. 바꾼 것이 없습니다."; return }
   if ($st -eq 'dw') { throw (DwText $s) }
-  if ($st -eq 'foreign') { throw "게임의 Scenario$([int]$s.Number).dat 가 이 모음이 넣은 파일이 아닙니다(다른 시나리오로 보임). 지우지 않았습니다." }
+  if ($st -eq 'foreign') { throw "게임의 Scenario$([int]$s.Number).dat 가 이 묶음이 넣은 파일이 아닙니다(다른 시나리오로 보임). 지우지 않았습니다." }
   CheckGameOff
   if ((Get-Item -LiteralPath $dst).IsReadOnly) { throw "읽기 전용 파일이라 지울 수 없습니다: $dst" }
   Remove-Item -LiteralPath $dst -Force
@@ -153,14 +153,14 @@ if ($Mode -eq 'status') {   # 시나리오마다 STATE 번호 none/on/old/dw/for
   exit 0
 }
 if ($Mode -eq 'on' -or $Mode -eq 'off') {
-  $s = Pick $Id; if (-not $s) { throw "이 모음에 $Id 번 시나리오가 없습니다. (-Id 에 시나리오 번호를 넣어 주세요)" }
+  $s = Pick $Id; if (-not $s) { throw "이 묶음에 $Id 번 시나리오가 없습니다. (-Id 에 시나리오 번호를 넣어 주세요)" }
   if ($Mode -eq 'on') { TurnOn $s } else { TurnOff $s }
   exit 0
 }
 # ---- 고르는 화면 ----
 while ($true) {
   ShowList
-  $a = ([string](Read-Host '넣거나 뺄 시나리오 번호를 입력해 주세요 (끝내려면 그냥 Enter)')).Trim()
+  $a = ([string](Read-Host '26 을 입력하면 넣고, 들어 있으면 뺍니다 (끝내려면 그냥 Enter)')).Trim()
   if (-not $a) { break }
   $n = -1; if (-not [int]::TryParse($a, [ref]$n)) { Write-Host '숫자를 입력해 주세요.' -ForegroundColor Yellow; continue }
   $s = Pick $n; if (-not $s) { Write-Host '목록에 없는 번호입니다.' -ForegroundColor Yellow; continue }
