@@ -27,7 +27,7 @@ for c in range(40):
     if struct.unpack_from('<i',b.H,len(b.H)-176+4*c)[0]!=fac[k][1]: err.append(('색',CITY[c]))
     tot[k]+=t; num[k]+=len(cnt[c]); print(CITY[c],k,t,'태수',hname(b,g),[hname(b,i) for i in cnt[c]])
 print('병력',dict(tot),'무장',dict(num))
-for i in (194,192,808): print(hname(b,i),b.born(i),b.appear(i),b.died(i),CITY[b.city(i)],st(b,i),b.fac(i))
+for i in (194,192,808): print(hname(b,i),b.born(i),b.appear(i),b.died(i),CITY[b.city(i)] if b.city(i)<40 else '-',st(b,i),b.fac(i))
 print('재야·미등장',[hname(b,i) for i in range(1350) if any(b.O[i*R+4:i*R+14]) and st(b,i) in (0,1,2)])
 ok={0x40,0x9c,0xe4,0xe8}
 for i in range(1500):
