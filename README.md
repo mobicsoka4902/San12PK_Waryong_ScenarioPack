@@ -11,9 +11,9 @@
 | 26 | 창천이사 (옛 이름 황건초창기) | 184년 2월, 황건 봉기 직후 | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.0 이상 + [전장패치](https://github.com/mobicsoka4902/San12PK_Waryong_BattlefieldPatch) v1.0.0 이상 또는 [덕왕패치](https://github.com/mobicsoka4902/San12PK_Waryong_DeokwangPatch) v1.0.0 이상 |
 | 27 | 동오멸망전 | 279년 11월, 진이 오를 치기 시작한 때 (가상, 난이도 높음) | [무장패치](https://github.com/mobicsoka4902/San12PK_Waryong_MujangPatch) v1.0.1 이상 + 동오멸망전 이벤트 패치 v1.0 (이 저장소의 `이벤트패치/`, 릴리스에서 따로 받음) |
 
-덕왕패치 v1.2.0 이상에는 두 시나리오와 이벤트가 이미 들어 있어서 따로 받지 않아도 됩니다.
+덕왕패치 v1.2.1 이상에는 두 시나리오와 이벤트가 이미 들어 있어서 따로 받지 않아도 됩니다. v1.0 과 덕왕패치 v1.2.0 이하에 든 두 시나리오는 강하, 상용, 강릉의 세력이 서로 뒤바뀌어 있었고, v1.0.1 에서 바로잡았습니다.
 
-시나리오별 내용과 고증 설명은 `San12PK_와룡_창천이사_v1.0/읽어주세요.txt` 와 `San12PK_와룡_동오멸망전_v1.0/읽어주세요.txt` 에 있습니다.
+시나리오별 내용과 고증 설명은 `San12PK_와룡_창천이사_v1.0.1/읽어주세요.txt` 와 `San12PK_와룡_동오멸망전_v1.0.1/읽어주세요.txt` 에 있습니다.
 
 ## 쓰는 법
 

@@ -3,7 +3,7 @@ param([string]$Real = 'D:\Program Files (x86)\Steam\steamapps\common\San12WPK')
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot; $kit = Join-Path $here 'kit'; $work = Join-Path $here 'work'; $log = Join-Path $here 'result.txt'
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$OURS = '353E5CE766E8EE4F1EDBDC6DDECF5343767A25A603941AFE135D2DDC287F0FE1'
+$OURS = '9377A3B468F8E0DCE0F4AF17792EC1E2C7D1B52572DDCE215B95FCFF08617068'
 $out = New-Object System.Collections.Generic.List[string]; $fail = 0
 function Say($m) { $out.Add($m); Write-Host $m }
 function Sha($p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToUpper() }
@@ -76,7 +76,7 @@ $o = "`n" | & cmd /c ('"' + (Join-Path $k2 'Changcheonisa.bat') + '"') 2>&1 | Ou
 if ($o -like '*창천이사*') { Say 'PASS  21 Changcheonisa.bat 실행(목록 표시)' } else { $fail++; Say ('FAIL  21 bat: ' + $o.Trim()) }
 # ---- 27번 동오멸망전: 무장패치 + 이벤트 패치(needs.csv 의 event)가 있어야 넣는다 ----
 # 이벤트 패치가 만든 PK\Event\ECF00000.SEH 는 이 폴더의 event_seh\ECF00000.SEH, 예전 판(합본 3판)은 Scenario27_old.dat 를 쓴다.
-$OURS27 = '0C0B4142832177006ADB8CE5C35A89EF091AFDF2A677FCB54F434936271B2D58'
+$OURS27 = '05BA786933E4243707711FFD578D6A61A05B6F395A6DD41B45020003A23A5142'
 $seh = Join-Path $here 'event_seh\ECF00000.SEH'; $old27 = Join-Path $here 'Scenario27_old.dat'
 function PutSeh([string]$src) { New-Item -ItemType Directory -Force -Path (Join-Path $g 'PK\Event') | Out-Null; if ($src) { Copy-Item -LiteralPath $src -Destination (Join-Path $g 'PK\Event\ECF00000.SEH') -Force } else { Set-Content -LiteralPath (Join-Path $g 'PK\Event\ECF00000.SEH') -Value 'other' } }
 function Check27([string]$name, $r, [int]$code, [string]$want, [string]$state) {
