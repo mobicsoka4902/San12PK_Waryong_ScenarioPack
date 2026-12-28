@@ -95,7 +95,7 @@ function HasExtra([string]$nd) {
 }
 function ExtraLabel([string]$nd) { $r = $EXTRA[$nd]; if ($r.Label) { return $r.Label }; return $nd }
 function NeedText($s) { $t = @(); foreach ($nd in @($s.Needs -split ';' | Where-Object { $_ })) { if ($nd -eq 'mujang') { $t += '무장패치' } elseif ($nd -eq 'battlefield') { $t += '전장패치 v1.0.0 이상이나 덕왕패치' } else { $t += (ExtraLabel $nd) } }; if ($t.Count -eq 0) { return '없음' }; return ($t -join ' + ') }
-function DwText($s) { return "$([int]$s.Number)번은 덕왕패치 v1.0.0 이나 v1.1.0 이 넣은 판(옛 이름)이 들어 있습니다. 내용은 같고 이름과 설명 글만 다릅니다. 여기서는 바꾸지 않습니다. 이름을 바꾸려면 덕왕패치를 v1.2.0 이상으로 올리고, 빼려면 덕왕패치의 적용.bat 창에서 빼 주세요." }
+function DwText($s) { return "$([int]$s.Number)번은 덕왕패치 v1.0.0 이나 v1.1.0 이 넣은 판(옛 이름)이 들어 있습니다. 강하, 상용, 강릉의 세력이 서로 뒤바뀐 판이기도 합니다. 여기서는 바꾸지 않습니다. 고친 판을 쓰려면 덕왕패치를 v1.2.1 이상으로 올리고, 빼려면 덕왕패치의 적용.bat 창에서 빼 주세요." }
 function CheckGameOff { if (Get-Process | Where-Object { $_.ProcessName -like 'San12*' }) { throw '게임이 켜져 있습니다. 게임을 끈 뒤 다시 실행해 주세요.' } }
 
 function TurnOn($s) {
@@ -120,7 +120,7 @@ function TurnOn($s) {
   if ($st -eq 'old') { Remove-Item -LiteralPath $dst -Force }
   Move-Item -LiteralPath $tmp -Destination $dst
   if ((ShaF $dst) -ne $s.SHA256.ToUpper()) { throw '넣은 파일을 다시 읽어 보니 다릅니다. 이 시나리오를 뺀 뒤 다시 시도해 주세요.' }
-  if ($st -eq 'old') { Write-Host '예전 판을 새 판으로 바꿨습니다.' }
+  if ($st -eq 'old') { Write-Host '예전 판을 새 판으로 바꿨습니다. 덕왕패치 v1.2.0 을 넣은 게임이라면 덕왕패치도 v1.2.1 로 올려 주세요. v1.2.0 의 창은 새 판을 다른 시나리오로 봅니다.' }
   Write-Host "넣었습니다: $name (PK\Scenario\Scenario$([int]$s.Number).dat). 다른 파일은 바꾸지 않았습니다." -ForegroundColor Green
 }
 function TurnOff($s) {

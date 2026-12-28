@@ -1,0 +1,39 @@
+// 세력도와 대표 그림. 자료: 26.json, 27.json(시나리오 파일에서 뽑음), geo.json(게임 선택 화면의 지역 모양)
+const fs=require('fs'),{chromium}=require('playwright');const G=JSON.parse(fs.readFileSync('geo.json'));const S={26:JSON.parse(fs.readFileSync('26.json')),27:JSON.parse(fs.readFileSync('27.json'))};
+const by=n=>Object.fromEntries(S[n].cities.map(c=>[c.cn,c]));
+const F=['song-myung','nanum-gothic','nanum-myeongjo'].map(f=>`<link rel=stylesheet href="f/fontsource-${f}-6.0.0/korean-400.css"><link rel=stylesheet href="f/fontsource-${f}-6.0.0/index.css">`+(f=='song-myung'?'':`<link rel=stylesheet href="f/fontsource-${f}-6.0.0/${f=='nanum-gothic'?700:800}.css"><link rel=stylesheet href="f/fontsource-${f}-6.0.0/korean-${f=='nanum-gothic'?700:800}.css">`)).join('');
+const HJ=['업','평원','남피'],REC=['낙양','장안','하비','무릉','북해'],INT=['계','천수'];
+// 이름표 자리: 지역 가운데에서 조금 옮김
+const off={'강하':[1,4],'강주':[-1,-9],'남피':[0,-3],'업':[2,8],'평원':[4,0],'서량':[2,8],'회계':[2,3],'오':[-1,-5],'천수':[4,0],'계양':[0,1],'진양':[-1,4],'양평':[-1,-3],'영안':[1,-5],'성도':[4,-4],'강릉':[-2,3],'시상':[1,-2],'하비':[2,2],'한중':[1,2],'북평':[-4,3],'무릉':[-4,-2],'운남':[-2,0],'장안':[4,1],'북해':[-2,3],'여남':[-6,4],'건업':[2,8],'수춘':[-4,2],'상용':[-2,2]};
+const pos=c=>{const p=G.C[c],o=off[c]||[0,0];return[p[0]+o[0],p[1]+o[1]]};
+const defs=`<defs><filter id=paper x=0 y=0 width=1 height=1><feTurbulence type=fractalNoise baseFrequency=.035 numOctaves=5 seed=8 result=n /><feColorMatrix in=n values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .55 .4 0 0 -.33"/><feComposite operator=in in2=SourceGraphic /></filter><filter id=sh x=-.1 y=-.1 width=1.2 height=1.2><feGaussianBlur stdDeviation=3.2 /></filter><filter id=gl x=-1 y=-1 width=3 height=3><feGaussianBlur stdDeviation=9 /></filter></defs>`;
+function map(fill,{edge='#2a211a',border='#1c1512',extra='',labels='',ew=.55}={}){return `${defs}<path d="${G.P['땅']}" fill="#000" opacity=.65 filter="url(#sh)" transform="translate(1.6 2.6)"/>`+Object.keys(G.P).filter(c=>c!='땅').map(c=>`<path d="${G.P[c]}" fill="${fill(c)}" stroke="${edge}" stroke-width="${ew}" stroke-linejoin=round />`).join('')+`<path d="${G.P['땅']}" fill="#000" filter="url(#paper)" opacity=.55 /><path d="${G.P['땅']}" fill=none stroke="${border}" stroke-width=1.2 />`+extra+labels}
+const page=(w,h,body,css='')=>`<!doctype html><meta charset=utf8><base href="file://${process.cwd()}/">${F}<style>*{box-sizing:border-box;margin:0}body{width:${w}px;height:${h}px;background:#1c1a1b;color:#f3ead7;font-family:'Nanum Gothic';position:relative;overflow:hidden;word-break:keep-all}.t{font-family:'Song Myung'}svg{position:absolute}text{font-family:'Nanum Gothic'}${css}</style>${body}`;
+const cssMap=`.p{position:absolute;right:56px;top:56px;width:400px}.d{color:#d8bd86;font-size:26px}.p h1{font:400 84px 'Song Myung';line-height:1.12;margin:6px 0 12px}.p p{font-size:27px;line-height:1.55;color:#e5dac4}.k{display:flex;gap:14px;margin-top:30px}.k i{flex:none;width:30px;height:30px;border-radius:4px;margin-top:3px}.k b{font-size:29px;display:block}.k span{font-size:23px;line-height:1.45;color:#c9bda6;display:block;margin-top:3px}.v{display:inline-block;background:#8c2f2a;font-size:21px;font-weight:700;padding:5px 13px;border-radius:4px;margin-bottom:8px}.src{position:absolute;right:56px;bottom:34px;width:400px;font-size:19px;color:#a89c88;line-height:1.5}`;
+const T=(x,y,s,z,f,w=700,st='#17110d',sw=.0)=>(s=s.replace('자동','재동'),0)||`<text x=${x} y=${y} text-anchor=middle font-size=${z} font-weight=${w} fill="${f}"${sw?` stroke="${st}" stroke-width=${sw} paint-order=stroke stroke-linejoin=round`:''}>${s}</text>`;
+const col26=c=>HJ.includes(c)?'#e0ab2c':REC.includes(c)?'#8f4a3b':INT.includes(c)?'#a5745a':c=='운남'?'#4a4542':'#b9a98b';
+function map26(){const M=by(26);const lab=Object.keys(M).map(c=>{const[x,y]=pos(c),m=M[c],dark=REC.includes(c)||INT.includes(c)||c=='운남';if(!m.lord)return T(x,y+1,'운남',5.2,'#d5cbb9',400)+T(x,y+7,'빈 땅',4.6,'#b5ab99',400);
+ const g=c=='평원'?'장량':c=='남피'?'장보':m.lord;return T(x,y-1.2,c,4.5,dark?'#f0d9c4':HJ.includes(c)?'#4a3205':'#55493a',400)+T(x,y+5.8,g,6.9,dark?'#fff6e6':'#1d150c',700)}).join('');
+ return page(2080,1580,`<svg style="left:0;top:0" width=1560 height=1560 viewBox="2 0 312 312" >${map(col26,{labels:lab})}</svg><div class=p><div class=d>184년 2월 세력도</div><h1>창천이사</h1><p>37세력, 39도시. 황건이 막 일어난 때입니다.</p>
+ <div class=k><i style="background:#e0ab2c"></i><div><b>황건 (장각)</b><span>업 장각, 평원 장량, 남피 장보. 셋이 한 세력입니다.</span></div></div>
+ <div class=k><i style="background:#8f4a3b"></i><div><b>184년 2월 기록에 근거</b><span>낙양 하진, 장안 황보숭, 하비 손견, 무릉 서구, 북해 황완</span></div></div>
+ <div class=k><i style="background:#a5745a"></i><div><b>그 무렵 관직으로 해석</b><span>계 공손찬, 천수 한수</span></div></div>
+ <div class=k><i style="background:#b9a98b"></i><div><b>기록이 없어 채운 자리</b><span>그 지방 출신이거나, 뒤에 그 땅을 다스렸거나, 게임에서 그 도시에 있던 인물입니다. 29곳.</span></div></div></div>
+ <div class=src>도시마다 군주 이름을 적었습니다. 영릉의 유선은 유비의 아들이 아니라 영릉 출신의 다른 사람입니다.<br>황건 세 도시는 그곳을 맡은 사람입니다.</div>`,cssMap)}
+const col27=(c)=>{const l=by(27)[c].lord;return l=='손호'?'#a8433a':l=='수윤'?'#d3b13c':'#4c6484'};
+const man=n=>{const a=n/10000;return(Number.isInteger(a)?a:a.toFixed(1))+'만'};
+// 진서 무제기의 여섯 길: 사마주 도중, 왕혼 강서, 왕융 무창, 호분 하구, 두예 강릉, 왕준·당빈 파촉
+const R=[['하비','사마주','건업',[272,172],[266,190]],['수춘','왕혼','건업',[236,190],[249,200]],['여남','왕융','강하',[204,186],[189,204]],['신야','호분','강하',[168,198],[175,206]],['양양','두예','강릉',[142,212],[143,222]],['성도','왕준·당빈','강릉',[62,200],[132,235]]];
+const arrows=(w=2.2)=>`<defs><marker id=ah viewBox="0 0 10 10" refX=6 refY=5 markerWidth=3.4 markerHeight=3.4 orient=auto><path d="M0 0L10 5L0 10z" fill="#f4e3b8"/></marker></defs>`+R.map(([a,n,b,p,q],i)=>{const d=i==5?`M60 210C74 230 100 243 ${q}`:`M${p}L${q}`;return `<path d="${d}" fill=none stroke="#1a1310" stroke-width=${w+1.6} stroke-linecap=round opacity=.7 /><path d="${d}" fill=none stroke="#f4e3b8" stroke-width=${w} marker-end="url(#ah)"/>`}).join('');
+const gen={'하비':'사마주','수춘':'왕혼','여남':'왕융','신야':'호분','양양':'두예','성도':'왕준','영안':'당빈','낙양':'사마염','건업':'손호','강릉':'오연','강하':'도준','계양':'수윤'};
+function map27(){const M=by(27);const lab=Object.keys(M).map(c=>{let[x,y]=pos(c);const m=M[c],w=m.lord=='수윤',g=gen[c];const f=w?'#241a05':'#fff',f2=w?'#4a3a0c':m.lord=='손호'?'#ffdcd2':'#d3dff0';
+ return g?T(x,y-1.2,`${c} ${man(m.troops)}`,4.5,f2,400,m.lord=='손호'?'#6d221c':'#26364d',w?0:.8)+T(x,y+5.6,g,6.8,f,700,m.lord=='손호'?'#6d221c':'#26364d',w?0:1.2):T(x,y,c,4.8,f2,700)+T(x,y+5.2,man(m.troops),4.4,f2,400)}).join('');
+ const tot=l=>S[27].cities.filter(c=>c.lord==l).reduce((a,c)=>a+c.troops,0);
+ return page(2080,1580,`<svg style="left:0;top:0" width=1560 height=1560 viewBox="2 0 312 312">${map(col27,{extra:arrows(1.7),labels:lab})}</svg><div class=p><div class=d>279년 11월 세력도</div><h1>동오멸망전</h1><div class=v>가상 시나리오</div><p>진이 여섯 길로 오를 치기 시작한 때입니다.</p>
+ <div class=k><i style="background:#4c6484"></i><div><b>진 (사마염)</b><span>30개 도시, 병력 ${man(tot('사마염'))}</span></div></div>
+ <div class=k><i style="background:#a8433a"></i><div><b>오 (손호)</b><span>9개 도시, 병력 ${man(tot('손호'))}</span></div></div>
+ <div class=k><i style="background:#d3b13c"></i><div><b>수윤</b><span>계양 한 곳, 병력 ${man(tot('수윤'))}. 가장 어렵습니다.</span></div></div>
+ <div class=k><i style="background:#f4e3b8;height:8px;margin-top:14px"></i><div><b>역사 속 여섯 길</b><span>사마주, 왕혼, 왕융, 호분, 두예, 그리고 촉에서 내려온 왕준과 당빈</span></div></div></div>
+ <div class=src>도시 병력은 시나리오 파일의 시작 값이고, 게임 화면의 숫자는 설정에 따라 다를 수 있습니다. 진의 병력은 실제 기록보다 훨씬 많고, 노숙과 육항처럼 279년 전에 죽은 사람도 나옵니다.</div>`,cssMap)}
+module.exports={S,G,by,map,page,T,pos,col26,col27,arrows,HJ,R,gen,man};
+if(require.main===module)(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2080,height:1580}});for(const[n,f]of[[26,map26],[27,map27]]){fs.writeFileSync(`m${n}.html`,f());await p.goto(`file://${process.cwd()}/m${n}.html`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`m${n}.png`})}await b.close()})();
